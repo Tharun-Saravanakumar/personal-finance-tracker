@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Expenses | SpendWise</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <script src="../sms-auto-detection.js"></script>
+</head>
+<body onload="checkAuthOnLoad(); loadShowExpensesPage();">
+  <header class="dash-header">
+    <h2>📋 Your Expenses</h2>
+    <div class="header-actions">
+      <button onclick="window.location.href='dashboard.html'" class="header-nav-btn">🏠 Dashboard</button>
+      <button onclick="goToAddExpense()" class="header-nav-btn">➕ Add Expense</button>
+      <button onclick="window.location.href='charts.html'" class="header-nav-btn">📊 Charts</button>
+      <button onclick="toggleMenu()" class="menu-btn" title="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Side Menu -->
+  <div id="sideMenu" class="side-menu">
+    <div class="menu-header">
+      <h3>Menu</h3>
+      <button onclick="toggleMenu()" class="close-btn">✕</button>
+    </div>
+    <ul class="menu-list">
+      <li onclick="showProfile()">
+        <span class="menu-icon" id="menuProfilePhoto">👤</span>
+        <span>Profile</span>
+      </li>
+      <li onclick="showSettings()">
+        <span class="menu-icon">⚙️</span>
+        <span>Settings</span>
+      </li>
+      <li onclick="toggleThemeFromMenu()" class="dark-mode-toggle">
+        <span class="menu-icon" id="themeIcon">🌙</span>
+        <span id="themeText">Dark Mode</span>
+        <span class="toggle-switch" id="toggleSwitch">
+          <span class="toggle-slider"></span>
+        </span>
+      </li>
+      <li onclick="logout()" class="logout-item">
+        <span class="menu-icon">🚪</span>
+        <span>Logout</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Overlay -->
+  <div id="menuOverlay" class="menu-overlay" onclick="toggleMenu()"></div>
+
+  <!-- Filter and Actions Section -->
+  <section style="margin:20px; text-align:center;">
+    <div style="display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
+      <div style="display: flex; gap: 8px; padding: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 8px; backdrop-filter: blur(10px);">
+        <button id="timeFilter1day" onclick="filterByTimeRange('1day')" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">One Day</button>
+        <button id="timeFilter1week" onclick="filterByTimeRange('1week')" style="padding: 8px 16px; background: rgba(255, 255, 255, 0.1); color: #64748b; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">One Week</button>
+        <button id="timeFilter1month" onclick="filterByTimeRange('1month')" style="padding: 8px 16px; background: rgba(255, 255, 255, 0.1); color: #64748b; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">One Month</button>
+        <button id="timeFilterAll" onclick="filterByTimeRange('all')" style="padding: 8px 16px; background: rgba(255, 255, 255, 0.1); color: #64748b; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">All</button>
+      </div>
+    </div>
+    <div style="display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 20px;">
+      <select id="monthSelect" class="month-select" onchange="filterByMonth()">
+        <option value="">-- Select Month --</option>
+      </select>
+      <button onclick="downloadExpensePDF()" style="padding: 10px 20px; background: #f44336; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">📄 Download PDF</button>
+    </div>
+    <p id="transactionCount" style="font-size: 16px; font-weight: 600; color: #64748b; margin-bottom: 15px;"></p>
+  </section>
+
+  <!-- Search Section -->
+  <div style="text-align:center; margin:20px 0;">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Search by title, category, date or amount..."
+      onkeyup="searchExpenses()"
+      style="width:80%; max-width:700px; padding:12px; font-size: 16px; border: 2px solid #ddd; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"
+    >
+  </div>
+
+  <!-- Expense Table Section -->
+  <section class="expense-list">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Amount (₹)</th>
+          <th>Payment</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="expenseTable"></tbody>
+    </table>
+  </section>
+
+</body>
+</html>

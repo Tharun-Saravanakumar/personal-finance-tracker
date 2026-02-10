@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto-Detected Transactions</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <script src="../sms-auto-detection.js"></script>
+  <style>
+    body {
+      padding: 20px;
+      background: #EDF2F7;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-header h1 {
+      margin-bottom: 8px;
+      color: #1E293B;
+    }
+
+    .page-header p {
+      color: #64748B;
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      padding: 12px 24px;
+      background: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      color: #64748B;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: #667eea;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .review-queue {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .transaction-card {
+      border: 2px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      transition: all 0.2s;
+    }
+
+    .transaction-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .transaction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .transaction-amount {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1E293B;
+    }
+
+    .transaction-type-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .transaction-type-badge.debit {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .transaction-type-badge.credit {
+      background: #D1FAE5;
+      color: #047857;
+    }
+
+    .transaction-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .detail-item {
+      font-size: 13px;
+    }
+
+    .detail-label {
+      color: #64748B;
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      color: #1E293B;
+      font-weight: 500;
+    }
+
+    .transaction-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-approve {
+      flex: 1;
+      padding: 10px;
+      background: #10B981;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-edit {
+      flex: 1;
+      padding: 10px;
+      background: #3B82F6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-reject {
+      padding: 10px 20px;
+      background: #EF4444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748B;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .settings-section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-section h3 {
+      color: #1E293B;
+      margin-bottom: 16px;
+      font-size: 18px;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      flex: 1;
+    }
+
+    .setting-title {
+      color: #1E293B;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .setting-desc {
+      color: #64748B;
+      font-size: 13px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #CBD5E0;
+      transition: 0.3s;
+      border-radius: 28px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+      background-color: #10B981;
+    }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-label {
+      color: #64748B;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      color: #1E293B;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-icon {
+      font-size: 24px;
+      margin-right: 12px;
+    }
+
+    .history-info {
+      flex: 1;
+    }
+
+    .history-title {
+      color: #1E293B;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .history-time {
+      color: #94A3B8;
+      font-size: 12px;
+    }
+
+    .history-amount {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .back-button {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad(); initAutoDetectionPage();">
+  
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>🤖 Smart Transaction Detection</h1>
+      <p>Auto-detected expenses and income from bank SMS messages</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-value" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Auto-Added Today</div>
+        <div class="stat-value" id="statToday">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Auto-Detected</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('review')">📋 Review Queue</button>
+      <button class="tab" onclick="switchTab('history')">📊 History</button>
+      <button class="tab" onclick="switchTab('settings')">⚙️ Settings</button>
+    </div>
+
+    <!-- Review Queue Tab -->
+    <div class="tab-content active" id="reviewTab">
+      <div class="review-queue">
+        <div id="reviewQueueContent">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+    </div>
+
+    <!-- History Tab -->
+    <div class="tab-content" id="historyTab">
+      <div class="review-queue">
+        <h3 style="margin-bottom: 16px;">Auto-Detected Transactions</h3>
+        <div id="historyContent">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="settingsTab">
+      <!-- Auto-Detection Settings -->
+      <div class="settings-section">
+        <h3>🤖 Auto-Detection</h3>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Enable Auto-Detection</div>
+            <div class="setting-desc">Automatically detect and add transactions from bank SMS</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleAutoDetection" onchange="toggleAutoDetection()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Review Before Adding</div>
+            <div class="setting-desc">Review transactions before they're added automatically</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleReviewMode" onchange="toggleReviewMode()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Transaction Types -->
+      <div class="settings-section">
+        <h3>💰 Transaction Types</h3>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Auto-Add Expenses</div>
+            <div class="setting-desc">Automatically add debit transactions as expenses</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleAutoExpenses" onchange="toggleAutoExpenses()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Auto-Add Income</div>
+            <div class="setting-desc">Automatically add credit transactions as income</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleAutoIncome" onchange="toggleAutoIncome()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-section">
+        <h3>🔔 Notifications</h3>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Show Notifications</div>
+            <div class="setting-desc">Show toast notifications when transactions are added</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleNotifications" onchange="toggleNotifications()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="settings-section" style="border: 2px solid #FEE2E2; background: #FEF2F2;">
+        <h3 style="color: #B91C1C;">⚠️ Danger Zone</h3>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Clear Processed Messages</div>
+            <div class="setting-desc">Reset the list of processed SMS messages</div>
+          </div>
+          <button onclick="clearProcessedMessages()" style="padding: 8px 16px; background: #EF4444; color: white; border: none; border-radius: 6px; cursor: pointer;">Clear</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Disable & Reset</div>
+            <div class="setting-desc">Completely disable auto-detection and clear all data</div>
+          </div>
+          <button onclick="resetAutoDetection()" style="padding: 8px 16px; background: #DC2626; color: white; border: none; border-radius: 6px; cursor: pointer;">Reset All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="back-button">
+      <button onclick="goToDashboard()" style="width: 100%; padding: 14px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500;">
+        ⬅ Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Initialize page
+    function initAutoDetectionPage() {
+      loadAutoDetectionConfig();
+      updateStats();
+      loadReviewQueue();
+      loadHistory();
+      loadSettings();
+      
+      // Check if setup is needed
+      if (needsAutoDetectionSetup()) {
+        showAutoDetectionConsent();
+      }
+    }
+
+    // Switch tabs
+    function switchTab(tab) {
+      // Update tab buttons
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      if (tab === 'review') {
+        document.getElementById('reviewTab').classList.add('active');
+        loadReviewQueue();
+      } else if (tab === 'history') {
+        document.getElementById('historyTab').classList.add('active');
+        loadHistory();
+      } else if (tab === 'settings') {
+        document.getElementById('settingsTab').classList.add('active');
+        loadSettings();
+      }
+    }
+
+    // Update stats
+    function updateStats() {
+      const queue = getReviewQueue();
+      const autoList = getAutoDetectedList();
+      
+      // Count today's transactions
+      const today = new Date().toDateString();
+      const todayCount = autoList.filter(item => {
+        const itemDate = new Date(item.detectedAt).toDateString();
+        return itemDate === today;
+      }).length;
+      
+      document.getElementById('statPending').textContent = queue.length;
+      document.getElementById('statToday').textContent = todayCount;
+      document.getElementById('statTotal').textContent = autoList.length;
+    }
+
+    // Load review queue
+    function loadReviewQueue() {
+      const queue = getReviewQueue();
+      const container = document.getElementById('reviewQueueContent');
+      
+      if (queue.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">✅</div>
+            <h3>All Caught Up!</h3>
+            <p>No transactions pending review</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = queue.map((item, index) => {
+        const t = item.transaction;
+        const icon = t.type === 'debit' ? '💸' : '💰';
+        const badgeClass = t.type === 'debit' ? 'debit' : 'credit';
+        const typeLabel = t.type === 'debit' ? 'Expense' : 'Income';
+        
+        return `
+          <div class="transaction-card">
+            <div class="transaction-header">
+              <div>
+                <div class="transaction-amount">${icon} ₹${t.amount.toLocaleString('en-IN')}</div>
+                <span class="transaction-type-badge ${badgeClass}">${typeLabel}</span>
+              </div>
+            </div>
+            
+            <div class="transaction-details">
+              <div class="detail-item">
+                <div class="detail-label">Merchant/Source</div>
+                <div class="detail-value">${t.merchant || 'Unknown'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Category</div>
+                <div class="detail-value">${t.category || 'Other'}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Date</div>
+                <div class="detail-value">${t.date}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Sender</div>
+                <div class="detail-value">${item.smsData.sender}</div>
+              </div>
+            </div>
+            
+            <div class="transaction-actions">
+              <button class="btn-approve" onclick="approveTransaction(${index})">✅ Approve & Add</button>
+              <button class="btn-reject" onclick="rejectTransaction(${index})">❌ Reject</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Approve transaction
+    async function approveTransaction(index) {
+      const queue = getReviewQueue();
+      const item = queue[index];
+      
+      try {
+        await autoCreateExpenseOrIncome(item.transaction, item.smsData);
+        
+        // Remove from queue
+        queue.splice(index, 1);
+        localStorage.setItem('smsReviewQueue', JSON.stringify(queue));
+        
+        showToastNotification('✅ Transaction approved and added', 'success');
+        loadReviewQueue();
+        updateStats();
+      } catch (error) {
+        showToastNotification('❌ Error adding transaction', 'error');
+      }
+    }
+
+    // Reject transaction
+    function rejectTransaction(index) {
+      if (!confirm('Reject this transaction? It will be permanently removed.')) {
+        return;
+      }
+      
+      const queue = getReviewQueue();
+      queue.splice(index, 1);
+      localStorage.setItem('smsReviewQueue', JSON.stringify(queue));
+      
+      showToastNotification('Transaction rejected', 'info');
+      loadReviewQueue();
+      updateStats();
+    }
+
+    // Load history
+    function loadHistory() {
+      const list = getAutoDetectedList();
+      const container = document.getElementById('historyContent');
+      
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No History Yet</h3>
+            <p>Auto-detected transactions will appear here</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = list.map(item => {
+        const icon = item.type === 'expense' ? '💸' : '💰';
+        const timeAgo = getTimeAgo(item.detectedAt);
+        const color = item.type === 'expense' ? '#EF4444' : '#10B981';
+        
+        return `
+          <div class="history-item">
+            <span class="history-icon">${icon}</span>
+            <div class="history-info">
+              <div class="history-title">${item.title}</div>
+              <div class="history-time">${timeAgo} • ${item.category}</div>
+            </div>
+            <div class="history-amount" style="color: ${color}">
+              ₹${item.amount.toLocaleString('en-IN')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Load settings
+    function loadSettings() {
+      document.getElementById('toggleAutoDetection').checked = SMS_AUTO_CONFIG.enabled;
+      document.getElementById('toggleReviewMode').checked = SMS_AUTO_CONFIG.reviewBeforeAdding;
+      document.getElementById('toggleAutoExpenses').checked = SMS_AUTO_CONFIG.autoAddExpenses;
+      document.getElementById('toggleAutoIncome').checked = SMS_AUTO_CONFIG.autoAddIncome;
+      document.getElementById('toggleNotifications').checked = SMS_AUTO_CONFIG.notificationsEnabled;
+    }
+
+    // Toggle functions
+    function toggleAutoDetection() {
+      const enabled = document.getElementById('toggleAutoDetection').checked;
+      SMS_AUTO_CONFIG.enabled = enabled;
+      saveAutoDetectionConfig();
+      
+      if (enabled) {
+        checkSMSPermissions().then(granted => {
+          if (granted) {
+            initializeAutoDetection();
+            showToastNotification('Auto-detection enabled', 'success');
+          } else {
+            requestSMSPermissions().then(granted => {
+              if (!granted) {
+                SMS_AUTO_CONFIG.enabled = false;
+                document.getElementById('toggleAutoDetection').checked = false;
+                saveAutoDetectionConfig();
+                showToastNotification('SMS permissions required', 'warning');
+              }
+            });
+          }
+        });
+      } else {
+        showToastNotification('Auto-detection disabled', 'info');
+      }
+    }
+
+    function toggleReviewMode() {
+      SMS_AUTO_CONFIG.reviewBeforeAdding = document.getElementById('toggleReviewMode').checked;
+      saveAutoDetectionConfig();
+      showToastNotification('Settings updated', 'success');
+    }
+
+    function toggleAutoExpenses() {
+      SMS_AUTO_CONFIG.autoAddExpenses = document.getElementById('toggleAutoExpenses').checked;
+      saveAutoDetectionConfig();
+      showToastNotification('Settings updated', 'success');
+    }
+
+    function toggleAutoIncome() {
+      SMS_AUTO_CONFIG.autoAddIncome = document.getElementById('toggleAutoIncome').checked;
+      saveAutoDetectionConfig();
+      showToastNotification('Settings updated', 'success');
+    }
+
+    function toggleNotifications() {
+      SMS_AUTO_CONFIG.notificationsEnabled = document.getElementById('toggleNotifications').checked;
+      saveAutoDetectionConfig();
+      showToastNotification('Settings updated', 'success');
+    }
+
+    // Clear processed messages
+    function clearProcessedMessages() {
+      if (!confirm('Clear all processed message history? New messages will be processed again.')) {
+        return;
+      }
+      
+      SMS_AUTO_CONFIG.processedMessages.clear();
+      saveAutoDetectionConfig();
+      showToastNotification('Processed messages cleared', 'success');
+    }
+
+    // Reset auto-detection
+    function resetAutoDetection() {
+      if (!confirm('This will disable auto-detection and clear all data. Continue?')) {
+        return;
+      }
+      
+      localStorage.removeItem('smsAutoDetectionConfig');
+      localStorage.removeItem('smsReviewQueue');
+      localStorage.removeItem('autoDetectedTransactions');
+      
+      SMS_AUTO_CONFIG.enabled = false;
+      SMS_AUTO_CONFIG.initialized = false;
+      SMS_AUTO_CONFIG.consentGiven = false;
+      SMS_AUTO_CONFIG.processedMessages.clear();
+      
+      showToastNotification('Auto-detection reset complete', 'success');
+      
+      setTimeout(() => {
+        location.reload();
+      }, 1500);
+    }
+
+    // Helper: Time ago
+    function getTimeAgo(timestamp) {
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      
+      if (seconds < 60) return 'Just now';
+      if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+      return `${Math.floor(seconds / 86400)}d ago`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Auto-Transactions | SpendWise</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <script src="../sms-auto-detection.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .review-container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .review-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    .review-header h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .review-header p {
+      margin: 10px 0 0 0;
+      opacity: 0.9;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #e0e0e0;
+      background: #f8f9fa;
+    }
+    .tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: #666;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+    .tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+      background: white;
+    }
+    .tab:hover {
+      background: rgba(102, 126, 234, 0.1);
+    }
+    .tab-content {
+      padding: 20px;
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .transaction-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+    }
+    .transaction-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+    .transaction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .transaction-amount {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
+    }
+    .transaction-amount.expense {
+      color: #f44336;
+    }
+    .transaction-amount.income {
+      color: #10B981;
+    }
+    .transaction-details {
+      margin-bottom: 15px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .detail-label {
+      color: #666;
+      font-weight: 500;
+    }
+    .detail-value {
+      color: #333;
+      font-weight: 600;
+    }
+    .sms-preview {
+      background: #f8f9fa;
+      border-left: 4px solid #667eea;
+      padding: 12px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-size: 13px;
+      color: #555;
+      font-family: monospace;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .action-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-approve {
+      background: #10B981;
+      color: white;
+    }
+    .btn-approve:hover {
+      background: #059669;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .btn-edit {
+      background: #F59E0B;
+      color: white;
+    }
+    .btn-edit:hover {
+      background: #D97706;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    .btn-reject {
+      background: #f44336;
+      color: white;
+    }
+    .btn-reject:hover {
+      background: #d32f2f;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-pending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .badge-approved {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+    .close-btn-float {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #e0e0e0;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 24px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+    .close-btn-float:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad(); initReviewPage();">
+  <button class="close-btn-float" onclick="goToDashboard()" title="Back to Dashboard">✕</button>
+  
+  <div class="review-container">
+    <div class="review-header">
+      <h2>📋 Review Auto-Detected Transactions</h2>
+      <p>Review and approve transactions detected from bank SMS</p>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('pending')">
+        <span id="pendingCount">Pending (0)</span>
+      </div>
+      <div class="tab" onclick="switchTab('approved')">
+        <span>Approved</span>
+      </div>
+    </div>
+    
+    <div id="pendingTab" class="tab-content active">
+      <div id="pendingList"></div>
+    </div>
+    
+    <div id="approvedTab" class="tab-content">
+      <div id="approvedList"></div>
+    </div>
+  </div>
+  
+  <script>
+    let reviewQueue = [];
+    let approvedTransactions = [];
+    
+    // Initialize review page
+    function initReviewPage() {
+      loadReviewQueue();
+      loadApprovedTransactions();
+      renderPendingTransactions();
+      renderApprovedTransactions();
+    }
+    
+    // Load pending review queue
+    function loadReviewQueue() {
+      reviewQueue = getReviewQueue();
+      updatePendingCount();
+    }
+    
+    // Load approved transactions
+    function loadApprovedTransactions() {
+      approvedTransactions = getAutoDetectedList();
+    }
+    
+    // Update pending count
+    function updatePendingCount() {
+      document.getElementById('pendingCount').textContent = `Pending (${reviewQueue.length})`;
+    }
+    
+    // Switch tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      if (tab === 'pending') {
+        document.querySelector('.tab:nth-child(1)').classList.add('active');
+        document.getElementById('pendingTab').classList.add('active');
+      } else {
+        document.querySelector('.tab:nth-child(2)').classList.add('active');
+        document.getElementById('approvedTab').classList.add('active');
+      }
+    }
+    
+    // Render pending transactions
+    function renderPendingTransactions() {
+      const container = document.getElementById('pendingList');
+      
+      if (reviewQueue.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">✅</div>
+            <h3>All Caught Up!</h3>
+            <p>No pending transactions to review</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = reviewQueue.map((item, index) => {
+        const txn = item.transaction;
+        const typeClass = txn.type === 'debit' ? 'expense' : 'income';
+        const typeIcon = txn.type === 'debit' ? '💸' : '💰';
+        
+        return `
+          <div class="transaction-card">
+            <div class="transaction-header">
+              <span class="badge badge-pending">Pending Review</span>
+              <div class="transaction-amount ${typeClass}">
+                ${typeIcon} ₹${txn.amount?.toLocaleString('en-IN') || '0'}
+              </div>
+            </div>
+            
+            <div class="transaction-details">
+              <div class="detail-row">
+                <span class="detail-label">Merchant:</span>
+                <span class="detail-value">${txn.merchant || 'Unknown'}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Category:</span>
+                <span class="detail-value">${txn.category || 'Other'}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Date:</span>
+                <span class="detail-value">${txn.date || new Date().toLocaleDateString()}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Type:</span>
+                <span class="detail-value">${txn.type === 'debit' ? 'Expense' : 'Income'}</span>
+              </div>
+            </div>
+            
+            <div class="sms-preview">
+              <strong>SMS:</strong> ${item.smsData?.body || txn.rawText || 'No SMS data'}
+            </div>
+            
+            <div class="action-buttons">
+              <button class="btn-approve" onclick="approveTransaction(${index})">
+                ✓ Approve & Add
+              </button>
+              <button class="btn-edit" onclick="editTransaction(${index})">
+                ✎ Edit
+              </button>
+              <button class="btn-reject" onclick="rejectTransaction(${index})">
+                ✗ Reject
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Render approved transactions
+    function renderApprovedTransactions() {
+      const container = document.getElementById('approvedList');
+      
+      if (approvedTransactions.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No Approved Transactions Yet</h3>
+            <p>Approved transactions will appear here</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = approvedTransactions.slice(0, 20).map(txn => {
+        const typeClass = txn.type === 'expense' ? 'expense' : 'income';
+        const typeIcon = txn.type === 'expense' ? '💸' : '💰';
+        
+        return `
+          <div class="transaction-card">
+            <div class="transaction-header">
+              <span class="badge badge-approved">Auto-Added</span>
+              <div class="transaction-amount ${typeClass}">
+                ${typeIcon} ₹${txn.amount?.toLocaleString('en-IN') || '0'}
+              </div>
+            </div>
+            
+            <div class="transaction-details">
+              <div class="detail-row">
+                <span class="detail-label">Title:</span>
+                <span class="detail-value">${txn.title || txn.merchant || 'Unknown'}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Category:</span>
+                <span class="detail-value">${txn.category || 'Other'}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Date:</span>
+                <span class="detail-value">${new Date(txn.date).toLocaleDateString()}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Detected:</span>
+                <span class="detail-value">${new Date(txn.detectedAt).toLocaleString()}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Approve transaction
+    async function approveTransaction(index) {
+      const item = reviewQueue[index];
+      
+      try {
+        await autoCreateExpenseOrIncome(item.transaction, item.smsData);
+        
+        // Remove from queue
+        reviewQueue.splice(index, 1);
+        localStorage.setItem('smsReviewQueue', JSON.stringify(reviewQueue));
+        
+        // Reload and re-render
+        loadReviewQueue();
+        loadApprovedTransactions();
+        renderPendingTransactions();
+        renderApprovedTransactions();
+        
+        showToastNotification('✅ Transaction approved and added', 'success');
+      } catch (error) {
+        console.error('Error approving transaction:', error);
+        alert('Error adding transaction. Please try again.');
+      }
+    }
+    
+    // Reject transaction
+    function rejectTransaction(index) {
+      if (!confirm('Are you sure you want to reject this transaction?')) {
+        return;
+      }
+      
+      reviewQueue.splice(index, 1);
+      localStorage.setItem('smsReviewQueue', JSON.stringify(reviewQueue));
+      
+      loadReviewQueue();
+      renderPendingTransactions();
+      
+      showToastNotification('Transaction rejected', 'info');
+    }
+    
+    // Edit transaction
+    function editTransaction(index) {
+      const item = reviewQueue[index];
+      const txn = item.transaction;
+      
+      // Pre-fill manual entry form
+      localStorage.setItem('editPendingTransaction', JSON.stringify({
+        ...txn,
+        queueIndex: index
+      }));
+      
+      // Redirect to add-expense page with pre-filled data
+      window.location.href = 'add-expense.html?edit=pending';
+    }
+  </script>
+</body>
+</html>

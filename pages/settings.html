@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings | SpendWise</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <script src="../sms-auto-detection.js"></script>
+  <style>
+    body {
+      background: #EDF2F7;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .settings-container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 30px;
+    }
+    .settings-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .settings-header h2 {
+      color: #333;
+      font-weight: bold;
+    }
+    .settings-section {
+      margin: 20px 0;
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+    }
+    .settings-section h3 {
+      margin-top: 0;
+      color: #667eea;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+    .setting-label {
+      font-size: 16px;
+      color: #333;
+      font-weight: 500;
+      color: #333;
+    }
+    .setting-action button {
+      padding: 8px 16px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .setting-action button:hover {
+      background: #5568d3;
+    }
+    .back-btn {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .back-btn:hover {
+      background: #5568d3;
+    }
+    .close-btn-float {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #e0e0e0;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 24px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+    .close-btn-float:hover {
+      background: #f44336;
+      color: white;
+      border-color: #f44336;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad();">
+  <button class="close-btn-float" onclick="goToDashboard()" title="Close">✕</button>
+  <div class="settings-container">
+    <div class="settings-header">
+      <h2>⚙️ Settings</h2>
+    </div>
+
+    <div class="settings-section">
+      <h3>🔐 Account Settings</h3>
+      <div class="setting-item">
+        <span class="setting-label">Change Password</span>
+        <div class="setting-action">
+          <button onclick="alert('Feature coming soon!')">Change</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Update Email</span>
+        <div class="setting-action">
+          <button onclick="alert('Feature coming soon!')">Update</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>🤖 Smart SMS Detection</h3>
+      <div class="setting-item">
+        <span class="setting-label">Auto-Detect Transactions</span>
+        <div class="setting-action">
+          <button id="smsToggleBtn" onclick="toggleAutoDetection()">Loading...</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Review Before Adding</span>
+        <div class="setting-action">
+          <button id="reviewToggleBtn" onclick="toggleReviewMode()">Loading...</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">SMS Notifications</span>
+        <div class="setting-action">
+          <button id="notifToggleBtn" onclick="toggleNotifications()">Loading...</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Review Pending Transactions</span>
+        <div class="setting-action">
+          <button onclick="window.location.href='review-auto-transactions.html'" style="background: #F59E0B;">
+            Review (<span id="pendingCount">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>🔔 Notifications</h3>
+      <div class="setting-item">
+        <span class="setting-label">Email Notifications</span>
+        <div class="setting-action">
+          <button onclick="alert('Feature coming soon!')">Configure</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Expense Alerts</span>
+        <div class="setting-action">
+          <button onclick="alert('Feature coming soon!')">Configure</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>💰 Currency & Format</h3>
+      <div class="setting-item">
+        <span class="setting-label">Currency</span>
+        <div class="setting-action">
+          <button onclick="alert('Currently: INR (₹)')">INR (₹)</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Date Format</span>
+        <div class="setting-action">
+          <button onclick="alert('Currently: DD/MM/YYYY')">DD/MM/YYYY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>📊 Data Management</h3>
+      <div class="setting-item">
+        <span class="setting-label">Export Data</span>
+        <div class="setting-action">
+          <button onclick="alert('Feature coming soon!')">Export</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <span class="setting-label">Delete Account</span>
+        <div class="setting-action">
+          <button onclick="if(confirm('Are you sure?')) alert('Feature coming soon!')" style="background: #f44336;">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Initialize SMS settings on page load
+    function initSMSSettings() {
+      loadAutoDetectionConfig();
+      updateSMSButtons();
+      updatePendingCount();
+    }
+    
+    // Update button states
+    function updateSMSButtons() {
+      const smsBtn = document.getElementById('smsToggleBtn');
+      const reviewBtn = document.getElementById('reviewToggleBtn');
+      const notifBtn = document.getElementById('notifToggleBtn');
+      
+      if (smsBtn) {
+        smsBtn.textContent = SMS_AUTO_CONFIG.enabled ? 'Enabled ✓' : 'Disabled';
+        smsBtn.style.background = SMS_AUTO_CONFIG.enabled ? '#10B981' : '#94A3B8';
+      }
+      
+      if (reviewBtn) {
+        reviewBtn.textContent = SMS_AUTO_CONFIG.reviewBeforeAdding ? 'Enabled ✓' : 'Disabled';
+        reviewBtn.style.background = SMS_AUTO_CONFIG.reviewBeforeAdding ? '#10B981' : '#94A3B8';
+      }
+      
+      if (notifBtn) {
+        notifBtn.textContent = SMS_AUTO_CONFIG.notificationsEnabled ? 'Enabled ✓' : 'Disabled';
+        notifBtn.style.background = SMS_AUTO_CONFIG.notificationsEnabled ? '#10B981' : '#94A3B8';
+      }
+    }
+    
+    // Update pending count
+    function updatePendingCount() {
+      const queue = getReviewQueue();
+      const countEl = document.getElementById('pendingCount');
+      if (countEl) {
+        countEl.textContent = queue.length;
+      }
+    }
+    
+    // Toggle auto-detection
+    async function toggleAutoDetection() {
+      if (!SMS_AUTO_CONFIG.enabled) {
+        // Enable auto-detection
+        const granted = await requestSMSPermissions();
+        if (granted) {
+          SMS_AUTO_CONFIG.enabled = true;
+          saveAutoDetectionConfig();
+          initializeAutoDetection();
+          alert('✅ Smart SMS Detection Enabled!\n\nYour expenses will now be automatically tracked from bank SMS messages.');
+        } else {
+          alert('⚠️ SMS permissions are required for auto-detection.\n\nPlease grant SMS permission in your device settings.');
+        }
+      } else {
+        // Disable auto-detection
+        if (confirm('Disable Smart SMS Detection?\n\nAutomatic expense tracking will stop.')) {
+          SMS_AUTO_CONFIG.enabled = false;
+          saveAutoDetectionConfig();
+          alert('SMS auto-detection disabled.');
+        }
+      }
+      updateSMSButtons();
+    }
+    
+    // Toggle review mode
+    function toggleReviewMode() {
+      SMS_AUTO_CONFIG.reviewBeforeAdding = !SMS_AUTO_CONFIG.reviewBeforeAdding;
+      saveAutoDetectionConfig();
+      
+      const message = SMS_AUTO_CONFIG.reviewBeforeAdding
+        ? 'Review mode enabled. You\'ll approve transactions before they\'re added.'
+        : 'Auto-add enabled. Transactions will be added automatically.';
+      
+      alert(message);
+      updateSMSButtons();
+    }
+    
+    // Toggle notifications
+    function toggleNotifications() {
+      SMS_AUTO_CONFIG.notificationsEnabled = !SMS_AUTO_CONFIG.notificationsEnabled;
+      saveAutoDetectionConfig();
+      
+      const message = SMS_AUTO_CONFIG.notificationsEnabled
+        ? 'Notifications enabled for auto-detected transactions.'
+        : 'Notifications disabled.';
+      
+      alert(message);
+      updateSMSButtons();
+    }
+    
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      initSMSSettings();
+    });
+  </script>
+</body>
+</html>

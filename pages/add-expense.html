@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Expense</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <script src="../sms-parser-functions.js"></script>
+  <script src="../sms-auto-detection.js"></script>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    input,
+    button,
+    h2 {
+      font-size: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad(); loadExpenseForEdit(); setTodayDate();">
+
+  <div class="container">
+    <h2 id="pageTitle">Add Expense</h2>
+
+    <input type="text" id="title" placeholder="Expense title">
+    <br><br>
+
+    <input type="number" id="amount" placeholder="Amount ₹">
+    <br><br>
+
+    <input type="text" id="category" placeholder="Category (Food, Travel...)">
+    <br><br>
+
+    <input type="date" id="expenseDate" style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 15px;">
+    <br><br>
+
+    <select id="paymentMethod" style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 15px;">
+      <option value="Cash">💵 Cash</option>
+      <option value="Card">💳 Card</option>
+      <option value="Account">🏦 Account</option>
+    </select>
+    <br><br>
+
+    <!-- BUTTONS -->
+    <button onclick="addExpense()">Save Expense</button>
+    <br><br>
+    <button onclick="openSMSModal()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">📱 Add from Bank SMS</button>
+    <br><br>
+    <button onclick="goToDashboard()">⬅ Back</button>
+
+    <!-- MESSAGE -->
+    <p id="msg"></p>
+  </div>
+
+  <!-- SMS Input Modal -->
+  <div id="smsModal" class="sms-modal" style="display: none;">
+    <div class="sms-modal-content">
+      <div class="sms-modal-header">
+        <h3>📱 Bank SMS Parser</h3>
+        <button onclick="closeSMSModal()" class="sms-close-btn">✕</button>
+      </div>
+      <p style="color: #64748B; font-size: 14px; margin: 10px 0;">Paste your bank transaction SMS below. Your privacy is protected - no automatic SMS reading.</p>
+      <textarea id="smsInput" placeholder="Example: &#10;INR 1,250.00 debited from A/c XX1234 on 08-Feb-26 at AMAZON.&#10;&#10;Paste your bank SMS here..." style="width: 100%; height: 150px; padding: 12px; font-size: 14px; border: 2px solid #E2E8F0; border-radius: 8px; resize: vertical; font-family: inherit;"></textarea>
+      <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button onclick="parseSMS()" style="flex: 1; background: #667eea;">🔍 Parse SMS</button>
+        <button onclick="closeSMSModal()" style="flex: 1; background: #94A3B8;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS Preview Modal -->
+  <div id="smsPreviewModal" class="sms-modal" style="display: none;">
+    <div class="sms-modal-content">
+      <div class="sms-modal-header">
+        <h3>✅ Confirm Transaction</h3>
+        <button onclick="closeSMSPreviewModal()" class="sms-close-btn">✕</button>
+      </div>
+      <div id="smsPreviewCard" style="background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 12px; padding: 20px; margin: 15px 0;">
+        <!-- Preview content will be inserted here -->
+      </div>
+      <p style="color: #64748B; font-size: 13px; margin: 10px 0;">Review the details above and confirm to add this transaction.</p>
+      <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button onclick="confirmSMSTransaction()" style="flex: 1; background: #10B981;">✅ Confirm & Add</button>
+        <button onclick="closeSMSPreviewModal()" style="flex: 1; background: #94A3B8;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .sms-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+    }
+
+    .sms-modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sms-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .sms-modal-header h3 {
+      margin: 0;
+      color: #1E293B;
+      font-size: 20px;
+    }
+
+    .sms-close-btn {
+      background: #F1F5F9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      color: #64748B;
+      transition: all 0.2s;
+    }
+
+    .sms-close-btn:hover {
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+
+    .dark .sms-modal-content {
+      background: #1E293B;
+      color: #F1F5F9;
+    }
+
+    .dark .sms-modal-header h3 {
+      color: #F1F5F9;
+    }
+
+    .dark #smsInput {
+      background: #0F172A;
+      color: #F1F5F9;
+      border-color: #334155;
+    }
+
+    .dark #smsPreviewCard {
+      background: #0F172A !important;
+      border-color: #334155 !important;
+    }
+  </style>
+
+</body>
+</html>

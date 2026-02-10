@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile | SpendWise</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <style>
+    body {
+      background: #EDF2F7;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .profile-container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 30px;
+    }
+    .profile-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .profile-header h2 {
+      color: #333;
+      font-weight: bold;
+    }
+    .profile-photo-section {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .profile-photo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #667eea;
+      margin-bottom: 15px;
+      background: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      margin: 0 auto 15px;
+    }
+    .upload-btn {
+      padding: 8px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .upload-btn:hover {
+      background: #5568d3;
+    }
+    .profile-details {
+      margin: 20px 0;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px;
+      border-bottom: 1px solid #e0e0e0;
+      align-items: center;
+    }
+    .detail-label {
+      font-weight: 600;
+      color: #555;
+      font-size: 16px;
+    }
+    .detail-value {
+      color: #333;
+      font-size: 16px;
+    }
+    .back-btn {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .back-btn:hover {
+      background: #5568d3;
+    }
+    .edit-btn {
+      padding: 6px 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .edit-btn:hover {
+      background: #45a049;
+    }
+    .close-btn-float {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #e0e0e0;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 24px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+    .close-btn-float:hover {
+      background: #f44336;
+      color: white;
+      border-color: #f44336;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad(); loadProfile();">
+  <button class="close-btn-float" onclick="goToDashboard()" title="Close">✕</button>
+  <div class="profile-container">
+    <div class="profile-header">
+      <h2>👤 My Profile</h2>
+    </div>
+
+    <div class="profile-photo-section">
+      <div class="profile-photo" id="profilePhoto">👤</div>
+      <input type="file" id="photoInput" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,image/*" style="display: none;" onchange="uploadPhoto(event)">
+      <button class="upload-btn" onclick="document.getElementById('photoInput').click()">📷 Change Photo</button>
+    </div>
+
+    <div class="profile-details">
+      <div class="detail-row">
+        <span class="detail-label">👤 Username</span>
+        <span class="detail-value" id="username">-</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">📧 Email</span>
+        <span class="detail-value" id="email">-</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">💰 Total Income</span>
+        <span class="detail-value" id="income">₹0</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">💵 Savings</span>
+        <span class="detail-value" id="savings">₹0</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

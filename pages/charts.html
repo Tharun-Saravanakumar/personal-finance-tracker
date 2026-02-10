@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Charts & Analytics | SpendWise</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <style>
+    body {
+      background-color: #EDF2F7;
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad(); loadChartsPage();">
+  <header class="dash-header">
+    <h2 style="font-size: 18px; font-weight: 600; color: #1E293B;">Charts & Analytics</h2>
+    <div class="header-actions">
+      <button onclick="window.location.href='dashboard.html'" class="header-nav-btn">🏠 Dashboard</button>
+      <button onclick="goToAddExpense()" class="header-nav-btn">➕ Add Expense</button>
+      <button onclick="window.location.href='show-expenses.html'" class="header-nav-btn">📋 Expenses</button>
+      <button onclick="toggleMenu()" class="menu-btn" title="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Side Menu -->
+  <div id="sideMenu" class="side-menu">
+    <div class="menu-header">
+      <h3>Menu</h3>
+      <button onclick="toggleMenu()" class="close-btn">✕</button>
+    </div>
+    <ul class="menu-list">
+      <li onclick="showProfile()">
+        <span class="menu-icon" id="menuProfilePhoto">👤</span>
+        <span>Profile</span>
+      </li>
+      <li onclick="showSettings()">
+        <span class="menu-icon">⚙️</span>
+        <span>Settings</span>
+      </li>
+      <li onclick="toggleThemeFromMenu()" class="dark-mode-toggle">
+        <span class="menu-icon" id="themeIcon">🌙</span>
+        <span id="themeText">Dark Mode</span>
+        <span class="toggle-switch" id="toggleSwitch">
+          <span class="toggle-slider"></span>
+        </span>
+      </li>
+      <li onclick="logout()" class="logout-item">
+        <span class="menu-icon">🚪</span>
+        <span>Logout</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Overlay -->
+  <div id="menuOverlay" class="menu-overlay" onclick="toggleMenu()"></div>
+
+  <!-- Time Filter -->
+  <section style="margin: 30px 20px 20px; text-align: center;">
+    <div style="display: inline-flex; gap: 4px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+      <button id="chartTimeFilter1day" onclick="filterChartsByTimeRange('1day')" style="padding: 10px 20px; background: #387CEA; color: white; border: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; box-shadow: 0 2px 4px rgba(56, 124, 234, 0.2);">One Day</button>
+      <button id="chartTimeFilter1week" onclick="filterChartsByTimeRange('1week')" style="padding: 10px 20px; background: transparent; color: #64748B; border: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;">One Week</button>
+      <button id="chartTimeFilter1month" onclick="filterChartsByTimeRange('1month')" style="padding: 10px 20px; background: transparent; color: #64748B; border: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;">One Month</button>
+      <button id="chartTimeFilterAll" onclick="filterChartsByTimeRange('all')" style="padding: 10px 20px; background: transparent; color: #64748B; border: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s;">All</button>
+    </div>
+  </section>
+
+  <!-- Charts Section -->
+  <section style="margin: 40px auto; max-width: 1100px; padding: 0 20px;">
+    <h3 style="font-size: 16px; font-weight: 600; color: #1E293B; margin-bottom: 20px; letter-spacing: -0.01em;">Expense Distribution by Category</h3>
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 40px 30px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);" id="chartContainer">
+      <canvas id="barChart" width="900" height="500"></canvas>
+    </div>
+  </section>
+
+  <section style="margin: 50px auto; max-width: 1100px; padding: 0 20px;">
+    <h3 style="font-size: 16px; font-weight: 600; color: #1E293B; margin-bottom: 20px; letter-spacing: -0.01em;">Month Comparison</h3>
+    <div style="max-width: 650px; margin: 0 auto; padding: 35px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 24px; gap: 20px;">
+        <div style="text-align: center; flex: 1; padding: 24px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;">
+          <h4 style="color: #64748B; margin-bottom: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;">This Month</h4>
+          <p id="thisMonth" style="font-size: 26px; font-weight: 600; color: #387CEA;">₹0</p>
+        </div>
+        <div style="text-align: center; flex: 1; padding: 24px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;">
+          <h4 style="color: #64748B; margin-bottom: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;">Previous Month</h4>
+          <p id="prevMonth" style="font-size: 26px; font-weight: 600; color: #64748B;">₹0</p>
+        </div>
+      </div>
+      <p id="compareMsg" style="text-align: center; font-size: 14px; font-weight: 500; padding: 16px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; color: #475569;"></p>
+    </div>
+  </section>
+
+  <section style="margin: 50px auto 60px; max-width: 1100px; padding: 0 20px;">
+    <h3 style="font-size: 16px; font-weight: 600; color: #1E293B; margin-bottom: 20px; letter-spacing: -0.01em;">Spending Summary</h3>
+    <div style="max-width: 100%; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
+        <div style="padding: 26px; background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 3px solid #5686E3; border-radius: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <h4 style="margin-bottom: 14px; color: #64748B; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;">Total Expenses</h4>
+          <p id="totalExpenses" style="font-size: 26px; font-weight: 600; color: #1E293B;">₹0</p>
+        </div>
+        <div style="padding: 26px; background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 3px solid #56A098; border-radius: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <h4 style="margin-bottom: 14px; color: #64748B; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;">Average Per Day</h4>
+          <p id="avgPerDay" style="font-size: 26px; font-weight: 600; color: #1E293B;">₹0</p>
+        </div>
+        <div style="padding: 26px; background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 3px solid #8D9BAF; border-radius: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <h4 style="margin-bottom: 14px; color: #64748B; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;">Total Transactions</h4>
+          <p id="totalTransactions" style="font-size: 26px; font-weight: 600; color: #1E293B;">0</p>
+        </div>
+        <div style="padding: 26px; background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 3px solid #669375; border-radius: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <h4 style="margin-bottom: 14px; color: #64748B; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;">Top Category</h4>
+          <p id="topCategory" style="font-size: 26px; font-weight: 600; color: #1E293B;">-</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

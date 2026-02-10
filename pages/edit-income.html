@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Edit Income</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../api.js"></script>
+  <script src="../script.js"></script>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    input,
+    button,
+    h2 {
+      font-size: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    button {
+      margin: 5px;
+    }
+  </style>
+</head>
+<body onload="checkAuthOnLoad()">
+
+  <div class="container">
+    <h2>Edit Initial Amount</h2>
+
+    <input type="number" id="income" placeholder="Enter new income ₹">
+    <br><br>
+
+    <button onclick="updateIncome()">Update</button>
+    <button onclick="goToDashboard()">⬅ Back</button>
+  </div>
+
+</body>
+</html>
